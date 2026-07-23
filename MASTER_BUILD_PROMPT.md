@@ -1,278 +1,315 @@
 # MASTER BUILD PROMPT — "CaptionKit"
-### Copy everything inside the box below and paste it into Claude Code (Fable 5) to build the entire product. It contains every feature, screen, style, price, and rule.
+### FINAL stack: client-side AI (free, no keys) + Cloudflare Pages (hosting) + **Supabase** (auth/db/webhooks) + **Razorpay** (UPI, INR) + **Gumroad** (international cards)
+### Copy everything in the box below into Claude Code (Fable 5). It contains every screen, feature, style, language, price and rule. Build it phase by phase.
 
 ---
 
 ```
 You are building "CaptionKit" — a production-quality, mobile-first web app that
-auto-captions short videos for Indian creators (a better Captik.in). Build it
-completely, phase by phase, asking me nothing unless truly blocked. After each
-phase, run the build, fix all TypeScript/lint errors, and show me how to test.
+auto-captions short videos for Indian creators (a Captik.in competitor with a
+better UI). Build it completely, phase by phase, asking me nothing unless truly
+blocked. After each phase: run the build, fix all TypeScript/lint errors, and
+tell me how to test it.
 
 ════════════════════════════════════════════
 0. HARD RULES (never violate)
 ════════════════════════════════════════════
 - 100% client-side media pipeline. The user's video NEVER leaves the browser.
-  There is no upload endpoint anywhere in the codebase.
-- Zero paid APIs, zero API keys for transcription/rendering. The ONLY external
-  service is Razorpay (free account) for payments, and its secret lives only
-  in a Cloudflare Worker secret — never in frontend code.
-- All heavy work (transcription, export) runs in Web Workers /
-  OffscreenCanvas. The UI must never freeze or drop below 60fps.
-- After a successful export download: revoke all blob URLs, clear OPFS files,
-  null out ArrayBuffers. Show a toast: "Video deleted from memory ✅".
-- TypeScript strict mode. Small composable components. No dead code.
+  No upload endpoint exists anywhere. Marketing line (use it everywhere):
+  "Your footage is processed, rendered and deleted — nothing lives on our
+  servers."
+- Transcription and rendering use ZERO paid APIs and ZERO API keys — AI models
+  run in the user's browser. The only external services are Supabase (free
+  tier), Razorpay and Gumroad (free accounts; secrets live ONLY in Supabase
+  Edge Function secrets, never in frontend code).
+- All heavy work (transcription, export) runs in Web Workers / OffscreenCanvas.
+  UI never freezes, target 60fps.
+- After export download or project close: revoke blob URLs, clear OPFS media,
+  null ArrayBuffers. Toast: "Video deleted from memory ✅".
+- TypeScript strict. Small composable components. Vitest for logic.
 
 ════════════════════════════════════════════
 1. STACK
 ════════════════════════════════════════════
 - React 18 + Vite + TypeScript + Tailwind CSS + shadcn/ui + Framer Motion.
-- Zustand for state, zundo middleware for undo/redo.
-- @huggingface/transformers (Transformers.js) for Whisper in-browser:
-  - WebGPU available → onnx-community/whisper-large-v3-turbo (q4).
-  - else WASM fallback → whisper-small.
-  - chunk_length_s: 30, stride_length_s: 5, return_timestamps: "word".
-  - Model download shows a one-time progress UI: "Downloading AI model —
-    happens only once, then cached offline."
-- Export pipeline: mp4box.js (demux) + WebCodecs VideoDecoder/VideoEncoder +
-  OffscreenCanvas (draw captions per frame) + mp4-muxer (mux with original
-  audio track passed through untouched). Fallback: ffmpeg.wasm for browsers
-  without WebCodecs, with a "slower export" notice.
+- Zustand (+ zundo for undo/redo) for editor state.
+- TRANSCRIPTION (in-browser, free): @huggingface/transformers running
+  Whisper ONNX in a Web Worker:
+    • WebGPU → onnx-community/whisper-large-v3-turbo (q4)
+    • fallback WASM → whisper-small
+    • chunk_length_s 30, stride_length_s 5, return_timestamps "word"
+    • one-time model download UI: "Downloading AI model — only once,
+      then cached offline."
+- EXPORT (in-browser, free): mp4box.js demux → WebCodecs VideoDecoder →
+  OffscreenCanvas caption drawing → WebCodecs VideoEncoder → mp4-muxer
+  (original audio passed through). ffmpeg.wasm as fallback for browsers
+  without WebCodecs, with "slower export" notice. Quality: 720p / 1080p,
+  4K on Editor+ plan (only when source ≥ 4K; warn about device RAM).
+- AI HOOK GENERATOR (in-browser, free): WebLLM running Qwen2.5-1.5B-Instruct
+  (or similar small model) locally — rewrites the first 30s transcript into
+  3 hook options + a shooting brief. Lazy-download only when user opens it.
+- BACKEND: Supabase (free tier)
+    • Auth: email magic link + Google OAuth. App is usable WITHOUT login;
+      login required only to buy/restore entitlements across devices.
+    • Postgres tables:
+        profiles(user_id, email, created_at)
+        devices(device_id uuid, user_id nullable, created_at)
+        entitlements(id, user_id/device_id, sku, status, expires_at,
+                     source: 'razorpay'|'gumroad', payment_ref)
+        usage(id, device_id, minutes_used, period_start)
+        payments(id, provider, provider_ref, sku, amount_inr, status, raw)
+      RLS: users/devices can read only their own rows; writes only via
+      Edge Functions with service role.
+    • Edge Functions (Deno):
+        create-razorpay-order   { deviceId|userId, sku } → order id
+        razorpay-webhook        verify HMAC signature → upsert entitlement
+        gumroad-webhook         verify seller ping → upsert entitlement
+        get-entitlements        → { firstCleanUsed, weekPassUntil, plan,
+                                    planUntil, minutesLeft, maxQuality }
+        consume-export / consume-minutes → atomic decrement
+- PAYMENTS:
+    • Razorpay Checkout (INR / UPI / cards / netbanking) for all Indian
+      pricing. Support BOTH one-time payments (₹9, ₹59, pay-once monthly)
+      and subscriptions (auto-renew ₹299/₹499/₹999, UPI Autopay).
+    • Gumroad products mirror Starter/Editor/Pro in USD for international
+      users ($4.99/$7.99/$14.99); gumroad-webhook grants the same
+      entitlements. Show Gumroad option only when locale is non-Indian.
+- HOSTING: Cloudflare Pages (frontend). Supabase hosts the functions/db.
+  Provide deploy README: wrangler/pages config, supabase CLI migrations,
+  secret setup (RAZORPAY_KEY_SECRET, GUMROAD_SELLER_ID).
 - Fonts bundled locally (no CDN): Inter, Montserrat ExtraBold, Bangers,
-  Caveat, Playfair Display, Mukta (Devanagari), Tiro Devanagari Hindi.
-- Deploy target: Cloudflare Pages (frontend) + one Cloudflare Worker + KV
-  (payments/credits). Provide wrangler.toml and a deploy README.
+  Caveat, Playfair Display + Indian scripts: Mukta (Devanagari),
+  Tiro Devanagari Hindi, Baloo 2, Hind Madurai (Tamil), Hind Siliguri
+  (Bengali), Hind Guntur (Telugu), Mukta Mahee (Gurmukhi), Baloo Tamma 2
+  (Kannada), Manjari (Malayalam), Mukta Vaani (Gujarati), Baloo Bhaina 2
+  (Odia). Captions must never render as boxes in any supported script.
 
 ════════════════════════════════════════════
-2. SCREENS & UX (dark, premium, better than Captik)
+2. LANGUAGES & SCRIPTS (the core differentiator)
 ════════════════════════════════════════════
-Theme: near-black (#0A0A0C) background, amber/yellow (#F5A302) accent,
-glass panels, rounded-2xl, spring animations (Framer Motion), haptic-feeling
-micro-interactions. Fully responsive: phone-first, great on desktop.
+Positioning: "Captions that get Hinglish right." Most tools are trained on
+American English and mangle code-mixed speech; we run models tuned for it
+and make every word editable.
 
-(a) LANDING PAGE
-- Hero: "Viral captions for Hindi, Hinglish & English reels — in one tap."
-- Sub: "Your video never leaves your phone. We literally cannot see it."
-- Big drop zone / "Choose video" button (accepts mp4/mov/webm, max 2 min free).
-- Row of 6 animated style preview cards (looping CSS/canvas demos).
-- Pricing section (see §5) and FAQ. No login required to start.
-
-(b) EDITOR (the core screen — clone the Captik layout, refine it)
-Top bar:
-  - back arrow, app logo, remaining transcription quota pill (e.g. "1/2 min"),
-    a "⋮" overflow menu, and a yellow Export (download icon) button.
-  - "⋮" overflow menu (bottom sheet on mobile, popover on desktop) contains:
-      • PROJECT NAME — editable text field (defaults to file name).
-      • QUALITY — segmented toggle: 1080p | 720p.
-      • "Transcription left — X/Y min" row.
-      • "✨ Remove watermark — ₹9" (opens paywall sheet, §5).
-      • "Download SRT" — free users see a lock icon → paywall; paid users
-        download a valid .srt built from the edited segments. Also offer .vtt.
-      • "Save project" — persists project JSON to OPFS (autosave every 5s too).
-      • "Help & shortcuts" — modal listing gestures + desktop keys.
-Preview area:
-  - "PREVIEW" label, aspect chips: Original · 9:16 · 16:9 · 1:1 · 4:5.
-    Changing aspect letterboxes/crops the preview (center-crop with draggable
-    reframe) and applies at export.
-  - Video renders in a <video> element with captions drawn on an overlay
-    canvas, frame-synced via requestVideoFrameCallback.
-  - "1080p" badge on the video corner. Watermark bug ("CaptionKit" pill logo,
-    centered, ~40% opacity) shows in preview ONLY for free users, and is
-    burned into exports for free users.
-Transport row:
-  - seek bar with current / total time (00:02 ─── 00:41).
-  - prev-caption ⏮, big yellow play/pause, next-caption ⏭, undo ↩, redo ↪.
-Timeline (signature feature — make it feel native-app smooth):
-  - Filmstrip of extracted thumbnails with a sprocket-hole texture, time
-    ruler (00:00, 00:02, …), vertical yellow playhead with diamond handle.
-  - Below the strip: rounded amber "word-group chips" (2–4 words each,
-    e.g. "Guys mujhe a…", "ek aisi ChatG…") positioned/sized by their
-    start/end times.
-  - Gestures: tap chip = seek there · double-tap / long-press = inline edit
-    text with mobile keyboard · drag chip edges = retime (snaps 50ms,
-    min 100ms) · drag middle = move · pinch = zoom timeline ·
-    horizontal pan = scroll · multi-select mode → merge, split at playhead,
-    delete, emphasize (highlight color override).
-  - Desktop: same via mouse + keys (Space play, ←/→ frame, E edit, S split,
-    M merge, Del delete, Ctrl+Z/Y undo/redo).
-Bottom tab bar: Edit ✂ · Captions ☰ · Style 🎨 (yellow active indicator).
-  - EDIT tab: the timeline tools above.
-  - CAPTIONS tab:
-      • scrollable transcript list (tap row = seek; edit inline),
-      • Find & Replace across all captions,
-      • LANGUAGE selector: Auto / English / हिंदी / Hinglish (see §3),
-      • layout controls: max words per line (1–5), caption vertical position
-        (drag on preview or Top/Middle/Bottom presets), global font size
-        slider, "capitalize all" toggle, emoji auto-suggest toggle.
-  - STYLE tab: gallery grid of the 20 presets (§4) as live animated
-    thumbnails; tap = applies instantly to entire video (styles are
-    draw-time, so switching is instant, no re-render). A "Customize" sheet
-    allows overriding font, text color, highlight color, stroke, background
-    pill on/off — saved as a "Custom" preset slot.
-
-(c) EXPORT FLOW
-- Tap Export → bottom sheet: chosen quality, aspect, estimated time,
-  watermark status. Free user sees "Export with watermark (free)" +
-  "✨ Remove watermark — ₹9".
-- Progress screen with frame-accurate % bar and fun rotating tips; cancel
-  supported. On completion: auto-download <projectname>.mp4, confetti burst,
-  "Video deleted from memory ✅" toast, and share nudges (WhatsApp/IG).
+- 22 Indian languages via Whisper: Hindi, Bengali, Tamil, Telugu, Marathi,
+  Gujarati, Kannada, Malayalam, Punjabi, Odia, Urdu, Assamese, plus
+  English and Auto-detect (code-switch aware). Expose the top 10 + English
+  prominently; rest behind "More languages".
+- THREE SCRIPTS FROM ONE TAKE (switch per project, one click, same timings):
+    • Roman (Hinglish): transcribe language:"hi" (or detected lang) →
+      transliterate native→Roman via @indic-transliteration/sanscript +
+      a curated ~300-word creator-spelling override map (kya, hai, nahi,
+      matlab, yaar, bhai, karo, dekho, zindagi, accha…). English/brand
+      words (ChatGPT, Instagram, subscribe, viral, trick) keep English
+      spelling.
+    • Native script: Whisper native output (Devanagari, Tamil, Bangla…).
+    • English translation: Whisper task:"translate" pass — word timings
+      re-aligned proportionally to the original segments.
+  Script switching is instant (all three computed once, cached on the
+  project). Show the landing-page demo table:
+      Speaker: "Basically yeh feature try karo, it actually works"
+      Roman:   Basically yeh feature try karo, it actually works
+      Native:  बेसिकली ये फीचर ट्राय करो, इट एक्चुअली वर्क्स
+      English: Basically, try this feature. It actually works.
+- Word-level force-alignment: every word carries start/end from Whisper's
+  word timestamps; highlights land on the syllable. User can drag any word
+  on the timeline if they disagree.
+- Accuracy hardening: energy-threshold VAD before Whisper, overlap-merge at
+  chunk edges, creator-vocab spell-fix dictionary, optional filler-word
+  ("um/uh/matlab") strip toggle. Market as "99% accuracy, every word
+  editable" — never "zero errors".
 
 ════════════════════════════════════════════
-3. TRANSCRIPTION (Hindi / Hinglish / English)
+3. SCREENS & UX (dark, premium — better than Captik)
 ════════════════════════════════════════════
-- Extract audio with Web Audio API → 16kHz mono Float32Array (no ffmpeg
-  needed for this). Simple energy-threshold VAD trims long silences to
-  reduce Whisper hallucination.
-- Run Whisper in a dedicated Web Worker with progress callbacks
-  ("Transcribing… 40%").
-- Language modes:
-  • Auto  → whisper auto-detect per chunk (handles code-switching).
-  • English → force language "en".
-  • Hindi  → force "hi", output Devanagari (render with Mukta font).
-  • Hinglish → force "hi", then transliterate Devanagari→Roman using a
-    transliteration lib + a curated override map (~300 words) for natural
-    creator spellings: kya, hai, nahi, matlab, yaar, bhai, karo, dekho,
-    paisa, zindagi, accha… English/brand words (ChatGPT, Instagram,
-    subscribe, viral, trick, photo) pass through in English spelling.
-- Post-processing: merge word list into caption groups of max-words-per-line;
-  clamp overlaps; spell-fix dictionary for creator vocab; strip filler
-  "um/uh" behind a toggle.
-- Word data model:
-    Word    { id, text, start, end, emphasized?: boolean }
-    Segment { id, words: Word[], start, end }   // derived grouping
-    Project { id, name, videoMeta, language, styleId, styleOverrides,
-              aspect, quality, segments, wordsPerLine, position, createdAt }
-- Free-tier quota: 2 transcription minutes per device per day (tracked
-  locally + mirrored in KV). The top-bar pill shows "used/total min".
-  Paid tiers raise it (§5). Editing/preview/styling never costs quota —
-  only fresh transcription minutes do.
+Theme: near-black #0A0A0C, amber #F5A302 accent, glass panels, rounded-2xl,
+spring animations. Phone-first, excellent on desktop.
+
+(a) LANDING
+- Hero: "Captions that get Hinglish right." Sub: "Transcribes Hindi,
+  Hinglish and 20+ Indian languages, lets you edit every word, exports up
+  to 4K — and your video never leaves your device."
+- CTA "Try it free" + "See the styles". Note: "No card needed · first
+  watermark-free export ₹9".
+- Stat row: 99% accuracy · 30+ styles · 22 languages · 4K export.
+- Sections: Hinglish demo table (above) · language chips (हि தமி বাং తెలు
+  ਪੰਜ EN) · animated style gallery · comparison table vs "typical caption
+  tools" · pricing (§6) · FAQ · footer (Privacy/Terms/Support).
+
+(b) EDITOR (core screen — Captik layout, refined)
+Top bar: back, logo, quota pill ("1/2 min"), ⋮ overflow, yellow Export btn.
+  ⋮ overflow (bottom sheet on mobile):
+    • PROJECT NAME editable field (defaults to file name)
+    • QUALITY segmented: 720p | 1080p | 4K(Editor+ only, else lock icon)
+    • "Transcription left — X/Y min"
+    • "✨ Remove watermark — ₹9" → paywall sheet (§6)
+    • "Download SRT" (free on all plans, built from edited segments; also
+      offer .vtt)
+    • "Save project" (OPFS autosave every 5s as well)
+    • "Help & shortcuts" modal (gestures + desktop keys)
+Preview: PREVIEW label; aspect chips Original · 9:16 · 16:9 · 1:1 · 4:5
+  (center-crop with draggable reframe, applied at export); <video> with
+  caption overlay canvas synced via requestVideoFrameCallback; quality
+  badge; watermark bug ("CaptionKit" pill, ~40% opacity) in preview and
+  burned into exports for free users only.
+Transport: seek bar 00:02───00:41 · prev-caption ⏮ · big yellow play ·
+  next-caption ⏭ · undo ↩ redo ↪.
+Timeline (make it feel native-app smooth):
+  - filmstrip thumbnails with sprocket texture, time ruler, yellow playhead
+    with diamond handle.
+  - amber word-group chips (2–4 words, e.g. "Guys mujhe a…",
+    "ek aisi ChatG…") sized by start/end.
+  - gestures: tap=seek · long-press/double-tap=inline text edit ·
+    drag edges=retime (50ms snap, 100ms min) · drag middle=move ·
+    pinch=zoom · pan=scroll · multi-select → merge / split at playhead /
+    delete / emphasize (per-word color override).
+  - desktop keys: Space play, ←/→ frame, E edit, S split, M merge, Del,
+    Ctrl+Z/Y.
+Bottom tabs: Edit ✂ · Captions ☰ · Style 🎨
+  - CAPTIONS tab: transcript list (tap=seek, inline edit) · Find & Replace ·
+    LANGUAGE selector (Auto/EN/22 languages) · SCRIPT toggle
+    (Roman/Native/English) · max words per line 1–5 · caption position
+    (drag or Top/Middle/Bottom) · global size slider · capitalize toggle ·
+    filler-strip toggle.
+  - STYLE tab: gallery of 20+ presets (§4) as live animated thumbnails;
+    tap = instant apply (draw-time styling, no re-render). "Customize"
+    sheet: font, text color, highlight color, stroke, bg pill, shadow —
+    saved to a Custom slot. Per-word overrides: tap word in preview →
+    recolor / emphasize / resize that word only.
+
+(c) HOOK GENERATOR (⚡ tab or button in editor)
+  - Takes the first 30s transcript → local LLM produces 3 rewritten hooks
+    + a 3-line shooting brief (e.g. "Yaar tune socha nahi hoga, 5 second
+    mein…"). Copy buttons. Clearly labeled "runs on your device".
+
+(d) EXPORT FLOW
+  - Export sheet: quality, aspect, est. time, watermark status. Free user:
+    "Export with watermark (free)" + "✨ Remove watermark — ₹9".
+  - Progress: frame-accurate %, rotating tips, cancellable. Done:
+    auto-download <projectname>.mp4, confetti, "Video deleted from
+    memory ✅", WhatsApp/IG share nudges.
 
 ════════════════════════════════════════════
-4. THE 20 STYLE PRESETS (JSON-driven canvas renderer)
+4. CAPTION STYLES (20 at launch, JSON-driven, one canvas renderer)
 ════════════════════════════════════════════
-One renderer, data-driven. Preset schema:
-  { id, name, font, weight, sizeRel, casing, fill, stroke {color,width},
-    shadow {color,blur,offset}, bgPill {color,radius,pad}|null,
-    highlight {mode: "color"|"box"|"underline"|"none", color},
-    animation: "none"|"pop"|"bounce"|"karaoke"|"typewriter"|"fade"|
-               "blur-reveal"|"glitch"|"shake"|"slide-underline",
-    perWordJitter?: boolean, gradient?: {stops[], angle, animated?} }
+Preset schema:
+  { id, name, font, weight, sizeRel, casing, fill, stroke{color,width},
+    shadow{color,blur,offset}, bgPill{color,radius,pad}|null,
+    highlight{mode:"color"|"box"|"underline"|"none", color},
+    animation:"none"|"pop"|"bounce"|"karaoke"|"typewriter"|"fade"|
+              "blur-reveal"|"glitch"|"shake"|"slide-underline",
+    perWordJitter?, gradient?{stops[],angle,animated?} }
 
-Presets to ship (all thumbnails auto-generated from the renderer):
- 1 Hormozi        – 900 wt white, thick black stroke, yellow current word, pop
- 2 Hormozi Green  – same, green highlight
- 3 Beast Mode     – Bangers font, rainbow gradient keywords, shake on loud
- 4 Karaoke        – left→right color fill of current word
- 5 One-Word Pop   – single giant centered word, scale-in
- 6 Typewriter     – chars type in with cursor
- 7 Neon Glow      – cyan/pink glow, dark pill
- 8 Podcast Clean  – small lower-third, translucent black pill
- 9 Bollywood      – Tiro Devanagari, gold gradient, sparkle on highlight
-10 Desi Meme      – Impact-style, white + black stroke, top position
-11 Gradient Flow  – animated purple→orange gradient fill
-12 Highlight Box  – filled rounded rect behind current word (Captik default)
-13 Underline Slide– underline slides word to word
-14 Bounce         – words bounce in with overshoot
-15 Glitch         – RGB-split flicker on word change
-16 Minimal Serif  – Playfair, fade-in, luxury/finance look
-17 Comic Burst    – Bangers + burst shape behind emphasized words
-18 Blur Reveal    – words un-blur as spoken
-19 Deep Shadow    – long-shadow 3D extrude
-20 Handwritten    – Caveat, slight per-word rotation jitter
-
-Preview canvas and export canvas MUST share the exact same draw function so
-what you see is exactly what exports.
+Ship (names chosen to match trends): 1 Hormozi · 2 Hormozi Green ·
+3 Beast Mode · 4 Karaoke · 5 Word Pop (one giant word) · 6 Typewriter ·
+7 Deep Glow (neon) · 8 Podcast Clean · 9 Delhi (Devanagari gold, sparkle) ·
+10 Desi Meme (Impact, top) · 11 Prism (animated gradient) ·
+12 Highlighted (box behind current word — the Captik default look) ·
+13 Underline Slide · 14 Bubble (rounded pill per word, bounce) ·
+15 Glitch · 16 Minimal Serif · 17 Comic Burst · 18 Blur Reveal ·
+19 Deep Shadow (3D extrude) · 20 Handwritten (Caveat, jitter).
+Preview canvas and export canvas share the SAME draw function —
+what you see is exactly what exports. /dev/styles route renders all
+presets over a sample clip for visual QA.
 
 ════════════════════════════════════════════
-5. MONETIZATION (exact copy + flow)
+5. FREE TIER & QUOTAS (server-authoritative via Supabase)
 ════════════════════════════════════════════
-Free: unlimited edits/styles, exports carry watermark, 2 min/day
-transcription, videos ≤ 2 min, SRT locked.
-
-Paywall bottom sheet (dark glass, yellow CTA) — triggered by "Remove
-watermark" or exporting or SRT while free:
-  Title: "Remove the watermark"
-  Body:  "Your exports carry the CaptionKit bug until you remove it.
-          One tap, UPI, done — and your video is processed then deleted.
-          Nothing is stored."
-  CTA:   [⚡ Remove watermark — ₹9]
-  Under CTA: "First export only · then ₹59 for a week of unlimited clean
-          exports" + "Covers this one export — the ₹59 week pass keeps every
-          export clean for 7 days."
-  Secondary row: "👑 Starter — ₹299/mo · auto-renews · cancel anytime"
-  Trust row: "UPI · Google Pay · PhonePe · under 10 seconds · video deleted
-          after render"
-
-Ladder logic (server-authoritative in KV):
-  • ₹9  "first_clean"  → one clean export credit (only offered once per device)
-  • ₹59 "week_pass"    → unlimited clean exports + SRT for 7 days,
-                         transcription quota 10 min/day
-  • ₹299/mo "starter"  → unlimited clean, SRT, 15-min videos, 60 min/day,
-                         priority new styles. (Use Razorpay subscription link.)
-
-Cloudflare Worker (Hono framework) routes:
-  POST /api/order    { deviceId, sku } → creates Razorpay order, returns id
-  POST /api/webhook  → verify Razorpay signature (HMAC with secret), then
-                       KV.put credit/entitlement for deviceId
-  GET  /api/credits?deviceId= → { firstCleanUsed, credits, weekPassUntil,
-                       starterUntil, quotaToday }
-  POST /api/consume  { deviceId, type } → atomically decrement on export
-Frontend: deviceId = crypto.randomUUID() persisted in localStorage;
-Razorpay Checkout JS opens UPI intent; poll /api/credits after payment.
-Never trust client state for entitlements; watermark decision is fetched
-fresh at export time. Rate-limit endpoints per IP. CORS locked to app origin.
+Free: unlimited watermarked exports · 2 min transcription/month ·
+all styles · SRT download · 1080p. Editing/styling/preview never costs
+quota — only fresh transcription minutes do. Quota tracked per device
+(uuid in localStorage) and merged into the account on login.
 
 ════════════════════════════════════════════
-6. PRIVACY / DELETION (product promise)
+6. PRICING (exact copy — INR via Razorpay, USD mirror via Gumroad)
 ════════════════════════════════════════════
-- Everything media is local: File → OPFS handle → decode in memory.
-- "Save project" stores ONLY caption JSON + style + a reference to re-pick
-  the file; never the video bytes beyond OPFS on the user's own device.
-- On export complete or project close: wipe OPFS media, revoke blobs.
-- Landing + paywall + footer all repeat: "Your video never leaves your
-  device — processed locally, deleted after export."
+Tagline: "Pay per video. Or own the pipeline." + "No storage plans. Your
+footage is processed, rendered and deleted."
+
+• FIRST EXPORT OFFER — ₹9 (one per user):
+  Paywall sheet copy:
+    Title: "Remove the watermark"
+    Body: "Your exports carry the CaptionKit bug until you remove it.
+           One tap, UPI, done — and your video is processed then deleted.
+           Nothing is stored."
+    CTA:  [⚡ Remove watermark — ₹9]
+    Under: "First export only · then ₹59 for a week of unlimited clean
+           exports"
+    Secondary: "👑 Starter — ₹299/mo · auto-renews · cancel anytime"
+    Trust: "UPI · Google Pay · PhonePe · under 10 seconds · video deleted
+           after render"
+• WEEK PASS — ₹59 / 7 days: unlimited clean exports · 12 min
+  transcription · 1080p · all styles. One-time UPI, no mandate.
+• STARTER — ₹299/mo: unlimited clean exports · 60 min/mo · SRT ·
+  5 custom fonts · 1080p. Two ways to pay: "Pay ₹299 once · 30 days ·
+  no auto-renew" (default, most people pick this) OR "Auto-renew ₹299/mo".
+• EDITOR — ₹499/mo (Most popular): 3 hrs/mo · up to 4K export ·
+  10 custom fonts. Same pay-once / auto-renew choice.
+• PRO — ₹999/mo: 8 hrs/mo · 4K · 30 custom fonts · 3 devices ·
+  UPI Autopay.
+• Yearly toggle: 12% off all monthly plans.
+• Gumroad (auto-shown to non-Indian visitors): Starter $4.99 ·
+  Editor $7.99 · Pro $14.99; webhook grants identical entitlements.
+Footer line: "All prices in INR · No subscription? ₹9 first export, then
+₹59 for a week · Cancel anytime · Payments via Razorpay (UPI, cards,
+netbanking)".
+
+Entitlement enforcement: watermark decision + quality cap + minutes are
+fetched fresh from get-entitlements at transcription and export time.
+Never trust client state. Custom fonts = user-uploaded .ttf/.woff2 stored
+locally (count-limited by plan).
 
 ════════════════════════════════════════════
-7. QUALITY BAR / TESTING
+7. PRIVACY / DELETION (product promise, repeat everywhere)
 ════════════════════════════════════════════
-- Vitest unit tests: word grouping, retime clamping, transliteration map,
-  SRT/VTT generation, entitlement logic.
-- A /dev/styles route rendering all 20 presets over a sample clip for
-  visual QA.
-- Handle: video with no speech (show "No speech detected"), files > limits,
-  unsupported codecs (transcode via ffmpeg.wasm fallback), WebGPU absent,
-  tab closed mid-export (autosave recovers project).
-- Lighthouse mobile ≥ 90 for the landing page.
+- Media local only: File → OPFS → memory. "Save project" stores caption
+  JSON + style only. Supabase stores only auth, payments, entitlements,
+  minutes — never media, never transcripts.
+- On export/close: wipe OPFS media, revoke blobs.
+- Privacy page + landing + paywall all state: "Your video never leaves
+  your device — processed locally, deleted after export."
 
 ════════════════════════════════════════════
-8. BUILD ORDER (do phases in sequence, verify each)
+8. QUALITY BAR / EDGE CASES
 ════════════════════════════════════════════
-P1 scaffold + theme + landing + file open + editor shell + video player +
-   store shapes.
-P2 Whisper worker (EN) + word timestamps + quota pill + progress UI.
-P3 Hindi + Hinglish transliteration + language selector + caption grouping.
-P4 timeline: filmstrip, ruler, playhead, word chips with all gestures,
-   undo/redo, captions tab (list, find/replace, layout controls).
-P5 style engine + 20 presets + style tab + customize sheet + live overlay.
-P6 export: WebCodecs pipeline, aspect crop, quality 1080p/720p, watermark
-   burn, SRT/VTT, ffmpeg.wasm fallback, wipe-after-export.
-P7 Cloudflare Worker + KV + Razorpay + paywall sheet + entitlements +
-   overflow menu completed (project name, save project, help modal).
-P8 polish: animations, empty/error states, share nudges, /dev/styles QA,
-   tests green, wrangler deploy configs + README with exact deploy steps.
+- Vitest: word grouping, retime clamping, transliteration map, SRT/VTT
+  generation, entitlement logic, quota math.
+- Handle: no speech detected · unsupported codec (ffmpeg.wasm transcode) ·
+  no WebGPU (WASM path + notice) · low RAM (auto whisper-small) · tab
+  closed mid-export (OPFS autosave recovers) · Safari/iOS (fallback path +
+  "best on Chrome" hint) · offline after model cached (fully works).
+- Lighthouse mobile ≥ 90 on landing.
+
+════════════════════════════════════════════
+9. BUILD ORDER (verify each phase before next)
+════════════════════════════════════════════
+P1  Scaffold + theme + landing page + file open + editor shell + player +
+    store shapes (Word{id,text,start,end,emphasized}, Segment, Project).
+P2  Whisper worker (EN) + word timestamps + progress UI + quota pill.
+P3  22 languages + three-script engine (Roman/Native/English translate) +
+    language & script UI + caption grouping + accuracy post-pass.
+P4  Timeline: filmstrip, ruler, playhead, word chips + all gestures,
+    undo/redo, Captions tab (list, find/replace, layout controls).
+P5  Style engine + 20 presets + Style tab + Customize + per-word overrides.
+P6  Export: WebCodecs pipeline, aspects, 720/1080/4K, watermark burn,
+    SRT/VTT, ffmpeg.wasm fallback, wipe-after-export.
+P7  Supabase: schema + RLS + auth + Edge Functions + Razorpay checkout +
+    Gumroad webhook + paywall sheets + pricing page + entitlements wiring.
+P8  Hook generator (WebLLM) + polish + /dev/styles QA + tests green +
+    deploy configs (Cloudflare Pages + supabase migrations) + README.
 
 Start with Phase 1 now.
 ```
 
 ---
 
-## How to use this
+## Setup you need before Phase 7 (all free to create)
 
-1. Open Claude Code in an empty folder (or a new repo).
-2. Paste the entire boxed prompt above.
-3. After each phase finishes, test it, then say **"Continue to Phase N+1"**.
-4. Before Phase 7 you need two free things: a Cloudflare account (Pages + Workers + KV) and a Razorpay account (KYC: PAN + bank). Put the Razorpay secret in the Worker with `wrangler secret put RAZORPAY_KEY_SECRET`.
-5. Test transcription with a real Hinglish reel after Phase 3 — tune the transliteration override map with any words it gets wrong.
+1. **Supabase** — new project; run the migrations Claude generates; `supabase secrets set RAZORPAY_KEY_SECRET=… GUMROAD_SELLER_ID=…`.
+2. **Razorpay** — free account (KYC: PAN + bank); create the SKUs (₹9, ₹59, ₹299, ₹499, ₹999 one-time + subscription plans); point webhook to the `razorpay-webhook` Edge Function URL.
+3. **Gumroad** — free account; create Starter/Editor/Pro products; set ping/webhook to the `gumroad-webhook` function.
+4. **Cloudflare Pages** — connect the repo, build command `npm run build`, add your domain.
 
-The full business/architecture reasoning behind this prompt is in `CAPTION_SAAS_BUILD_PLAN.md`.
+Then paste the boxed prompt into Claude Code and go phase by phase ("Continue to Phase 2" …). Test with a real Hinglish reel after Phase 3 and feed any wrong words into the transliteration override map.
+
+Full business/architecture reasoning: `CAPTION_SAAS_BUILD_PLAN.md`.
