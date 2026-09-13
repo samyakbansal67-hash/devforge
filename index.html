@@ -3,6 +3,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=Karla:wght@300..700&family=Tiro+Devanagari+Hindi&display=swap">
 
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+
 <style>
 /* ===== TOKENS — derived from the Aarogya Vardhan logo ===== */
 :root{
@@ -165,6 +167,43 @@ p{margin:0}
   .hero__grid{grid-template-columns:1fr;gap:var(--s1)}
   .jar{order:-1;max-width:400px;margin:0 auto}
 }
+
+.mv{width:100%;max-width:560px;margin-inline:auto;aspect-ratio:1/1.05;
+  --poster-color:transparent;background:transparent;display:block}
+.mv::part(default-progress-bar){background:var(--leaf)}
+.jar__hint{text-align:center;margin-top:10px;font-size:12px;color:var(--muted);letter-spacing:.04em}
+
+/* ===== PACKS ===== */
+.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.pack{border:var(--rule);border-radius:3px;background:var(--paper);padding:24px 22px 26px;
+  display:flex;flex-direction:column;gap:12px;position:relative;
+  transition:border-color .2s ease,transform .2s ease}
+.pack:hover{border-color:var(--leaf-soft);transform:translateY(-3px)}
+.pack--best{border-color:var(--leaf);border-width:1.5px}
+.pack__tag{position:absolute;top:-10px;left:22px;background:var(--leaf);color:var(--on-leaf);
+  font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:4px 10px;border-radius:2px}
+.pack__art{height:132px;display:grid;place-items:center;background:var(--paper-2);
+  border:var(--rule);border-radius:2px;margin-bottom:4px}
+.pack__art svg{height:112px;width:auto}
+.pack h3{font-size:19px}
+.pack__hi{font-family:var(--deva);font-size:13.5px;color:var(--muted)}
+.pack__price{font-family:var(--display);font-size:22px;font-weight:600;margin-top:2px}
+.pack ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.pack li{font-size:14px;color:var(--ink-2);display:flex;gap:8px;align-items:flex-start}
+.pack li svg{color:var(--leaf);flex-shrink:0;margin-top:4px}
+.pack .btn{margin-top:auto;width:100%}
+@media (max-width:900px){.packs{grid-template-columns:1fr}}
+
+/* ===== TIGHTER LOWER SECTIONS ===== */
+.sec--tight{padding-block:clamp(44px,6vw,72px)}
+.sec--tight .head{margin-bottom:clamp(26px,3.5vw,38px)}
+.sec--tight .panel{padding:clamp(20px,2.4vw,26px);gap:10px}
+.sec--tight .panel p{font-size:14.5px}
+.sec--tight .use{padding:20px 20px 22px;gap:11px}
+.sec--tight .ing__c{padding:22px 20px;gap:11px}
+.sec--tight .cmp th,.sec--tight .cmp td{padding:13px 18px;font-size:14.5px}
+.sec--tight .tcard{padding:22px 20px;gap:13px}
+.sec--tight .step{padding-top:18px;gap:9px}
 
 /* ===== TRUST STRIP ===== */
 .trust{display:grid;grid-template-columns:repeat(3,1fr);border:var(--rule);border-radius:3px;
@@ -432,6 +471,7 @@ textarea{resize:vertical;min-height:110px}
       <a href="#company">About Us</a>
       <a href="#product">Rahat Balm</a>
       <a href="#uses">Benefits &amp; Uses</a>
+      <a href="#packs">Packs</a>
       <a href="#compare">Why Choose It</a>
       <a href="#faq">FAQ</a>
       <a href="#contact">Contact</a>
@@ -458,13 +498,21 @@ textarea{resize:vertical;min-height:110px}
       <p class="hero__hi deva">सर्दी-जुकाम और सिरदर्द में, राहत का एहसास।</p>
       <p class="hero__p">Rahat Balm is the herbal balm from Aarogya Vardhan, a homemade Ayurvedic house that has been making remedies the traditional way for many years. Built around menthol, camphor, pudina and eucalyptus.</p>
       <div class="btns">
-        <a class="btn btn--primary" href="#shop">Shop Rahat Balm</a>
+        <a class="btn btn--primary" href="#packs">Shop Rahat Balm</a>
         <a class="btn btn--ghost" href="#product">Discover Rahat Balm</a>
       </div>
       <p class="hero__note"><span class="ph">Placeholder</span> Price, jar size and shipping go here once confirmed.</p>
     </div>
 
     <div class="jar">
+      <model-viewer class="mv" id="jar3d"
+        alt="3D model of the Rahat Balm jar by Aarogya Vardhan"
+        camera-orbit="25deg 72deg 105%" min-camera-orbit="auto 20deg auto"
+        max-camera-orbit="auto 100deg auto" field-of-view="28deg"
+        shadow-intensity="1.1" shadow-softness="0.9" exposure="1.05"
+        environment-image="neutral" camera-controls touch-action="pan-y"
+        interaction-prompt="none" loading="eager" reveal="auto">
+        <div slot="poster">
       <svg viewBox="0 0 560 600" role="img" aria-label="Rahat Balm jar by Aarogya Vardhan, with mint and eucalyptus leaves, menthol crystals and beeswax">
         <defs>
           <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
@@ -564,6 +612,9 @@ textarea{resize:vertical;min-height:110px}
           <path d="M56 40c-10-16-30-22-46-16 10 18 30 24 46 16Z" fill="#2F6B3C"/>
         </g>
       </svg>
+        </div>
+      </model-viewer>
+      <p class="jar__hint">Drag to turn the jar</p>
       <p class="jar__cap">Rahat Balm &mdash; a product of Aarogya Vardhan</p>
     </div>
   </div>
@@ -628,7 +679,7 @@ textarea{resize:vertical;min-height:110px}
 </section>
 
 <!-- ===== THE PRODUCT ===== -->
-<section class="wrap sec" id="product">
+<section class="wrap sec sec--tight" id="product">
   <div class="head rev">
     <p class="eyebrow">The product</p>
     <h2>राहत बाम &mdash; Rahat Balm</h2>
@@ -669,7 +720,7 @@ textarea{resize:vertical;min-height:110px}
 </section>
 
 <!-- ===== INGREDIENTS ===== -->
-<section class="wrap sec" id="ingredients">
+<section class="wrap sec sec--tight" id="ingredients">
   <div class="head rev">
     <p class="eyebrow">Inside the jar</p>
     <h2>Four botanicals doing the heavy lifting.</h2>
@@ -702,7 +753,7 @@ textarea{resize:vertical;min-height:110px}
 </section>
 
 <!-- ===== BENEFITS & USES ===== -->
-<section class="wrap sec sec--tint" id="uses">
+<section class="wrap sec sec--tight sec--tint" id="uses">
   <div class="head rev">
     <p class="eyebrow">Benefits &amp; Uses</p>
     <h2>Where a jar of Rahat earns its shelf space.</h2>
@@ -744,7 +795,7 @@ textarea{resize:vertical;min-height:110px}
 </section>
 
 <!-- ===== COMPARE ===== -->
-<section class="wrap sec" id="compare">
+<section class="wrap sec sec--tight" id="compare">
   <div class="head rev">
     <p class="eyebrow">Why choose Rahat Balm</p>
     <h2>The difference between a handmade jar and a mass-market one.</h2>
@@ -769,7 +820,7 @@ textarea{resize:vertical;min-height:110px}
 </section>
 
 <!-- ===== TESTIMONIALS (social proof before the buy CTA) ===== -->
-<section class="wrap sec sec--tint" id="reviews">
+<section class="wrap sec sec--tight sec--tint" id="reviews">
   <div class="head rev">
     <p class="eyebrow">What our customers say</p>
     <h2>Real reviews go here &mdash; we have not written any for ourselves.</h2>
@@ -797,8 +848,56 @@ textarea{resize:vertical;min-height:110px}
   </div>
 </section>
 
+<!-- ===== PACKS ===== -->
+<section class="wrap sec sec--tight" id="packs">
+  <div class="head rev">
+    <p class="eyebrow">Choose your pack</p>
+    <h2>Pick the jar that suits your house.</h2>
+    <p class="lede">Sizes and prices are placeholders until Aarogya Vardhan confirms them. <span class="ph">Awaiting final pricing</span></p>
+  </div>
+  <div class="packs">
+    <div class="pack rev">
+      <div class="pack__art"><svg viewBox="0 0 120 150" aria-hidden="true"><ellipse cx="60" cy="136" rx="40" ry="7" fill="#14301C" fill-opacity=".12"/><path d="M26 62h68v66a12 12 0 0 1-12 12H38a12 12 0 0 1-12-12V62Z" fill="#EDF1E8" stroke="#C3CDBB" stroke-width="1.4"/><rect x="22" y="54" width="76" height="10" rx="5" fill="#E6EBDF" stroke="#C3CDBB" stroke-width="1.3"/><ellipse cx="60" cy="59" rx="34" ry="8" fill="#F6EFDB"/><rect x="34" y="82" width="52" height="42" rx="2" fill="#FAF7ED" stroke="#C9A227" stroke-width="1"/><text x="60" y="100" text-anchor="middle" font-family="Tiro Devanagari Hindi,serif" font-size="12" fill="#14301C">राहत</text><text x="60" y="114" text-anchor="middle" font-family="Karla,sans-serif" font-size="6" letter-spacing="1.6" fill="#2F6B3C">RAHAT BALM</text></svg></div>
+      <h3>Trial Jar</h3>
+      <p class="pack__hi deva">पहली बार के लिए</p>
+      <p class="pack__price"><span class="ph">Price</span></p>
+      <ul>
+        <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.5 12 13 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Smallest jar &mdash; <span class="ph">size</span></li>
+        <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.5 12 13 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Try it before you commit</li>
+        <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.5 12 13 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Fits a handbag or glovebox</li>
+      </ul>
+      <a class="btn btn--ghost" href="#contact">Order trial jar</a>
+    </div>
+    <div class="pack pack--best rev">
+      <span class="pack__tag">Most chosen</span>
+      <div class="pack__art"><svg viewBox="0 0 120 150" aria-hidden="true"><ellipse cx="60" cy="138" rx="46" ry="8" fill="#14301C" fill-opacity=".12"/><path d="M18 52h84v76a14 14 0 0 1-14 14H32a14 14 0 0 1-14-14V52Z" fill="#EDF1E8" stroke="#C3CDBB" stroke-width="1.4"/><rect x="14" y="42" width="92" height="12" rx="6" fill="#E6EBDF" stroke="#C3CDBB" stroke-width="1.3"/><ellipse cx="60" cy="48" rx="42" ry="9" fill="#F6EFDB"/><rect x="28" y="76" width="64" height="50" rx="2" fill="#FAF7ED" stroke="#C9A227" stroke-width="1"/><text x="60" y="97" text-anchor="middle" font-family="Tiro Devanagari Hindi,serif" font-size="14" fill="#14301C">राहत बाम</text><text x="60" y="112" text-anchor="middle" font-family="Karla,sans-serif" font-size="6.5" letter-spacing="1.8" fill="#2F6B3C">RAHAT BALM</text></svg></div>
+      <h3>Family Jar</h3>
+      <p class="pack__hi deva">पूरे परिवार के लिए</p>
+      <p class="pack__price"><span class="ph">Price</span></p>
+      <ul>
+        <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.5 12 13 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Our standard jar &mdash; <span class="ph">size</span></li>
+        <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.5 12 13 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Lasts a household through the season</li>
+        <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.5 12 13 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Best value per gram</li>
+      </ul>
+      <a class="btn btn--primary" href="#contact">Order family jar</a>
+    </div>
+    <div class="pack rev">
+      <div class="pack__art"><svg viewBox="0 0 120 150" aria-hidden="true"><ellipse cx="60" cy="138" rx="48" ry="8" fill="#14301C" fill-opacity=".12"/><g transform="translate(-6 6) scale(.78)"><path d="M18 62h72v66a12 12 0 0 1-12 12H30a12 12 0 0 1-12-12V62Z" fill="#E4EADF" stroke="#C3CDBB" stroke-width="1.6"/><rect x="14" y="53" width="80" height="11" rx="5" fill="#DCE3D6" stroke="#C3CDBB" stroke-width="1.5"/></g><g transform="translate(34 2) scale(.78)"><path d="M18 62h72v66a12 12 0 0 1-12 12H30a12 12 0 0 1-12-12V62Z" fill="#EDF1E8" stroke="#C3CDBB" stroke-width="1.6"/><rect x="14" y="53" width="80" height="11" rx="5" fill="#E6EBDF" stroke="#C3CDBB" stroke-width="1.5"/><ellipse cx="54" cy="58" rx="36" ry="8" fill="#F6EFDB"/><rect x="28" y="84" width="52" height="40" rx="2" fill="#FAF7ED" stroke="#C9A227" stroke-width="1.2"/><text x="54" y="103" text-anchor="middle" font-family="Tiro Devanagari Hindi,serif" font-size="13" fill="#14301C">राहत</text></g></svg></div>
+      <h3>Twin Pack</h3>
+      <p class="pack__hi deva">दो जार, एक साथ</p>
+      <p class="pack__price"><span class="ph">Price</span></p>
+      <ul>
+        <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.5 12 13 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Two family jars &mdash; <span class="ph">size</span></li>
+        <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.5 12 13 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>One for home, one to gift</li>
+        <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.5 12 13 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Keep a spare before winter</li>
+      </ul>
+      <a class="btn btn--ghost" href="#contact">Order twin pack</a>
+    </div>
+  </div>
+</section>
+
 <!-- ===== SHOWCASE / BUY ===== -->
-<section class="wrap sec" id="shop">
+<section class="wrap sec sec--tight" id="shop">
   <div class="head rev">
     <p class="eyebrow">Order</p>
     <h2>One jar. One job. Done properly.</h2>
@@ -870,7 +969,7 @@ textarea{resize:vertical;min-height:110px}
 </section>
 
 <!-- ===== FAQ ===== -->
-<section class="wrap sec" id="faq">
+<section class="wrap sec sec--tight" id="faq">
   <div class="head rev">
     <p class="eyebrow">Questions</p>
     <h2>What people ask us before their first jar.</h2>
@@ -925,7 +1024,7 @@ textarea{resize:vertical;min-height:110px}
 
 <div class="buybar">
   <span class="buybar__t"><b>Rahat Balm</b><small>by Aarogya Vardhan</small></span>
-  <a class="btn btn--primary" href="#contact">Shop now</a>
+  <a class="btn btn--primary" href="#packs">Shop now</a>
 </div>
 
 <!-- ===== FOOTER: the company is the entity ===== -->
@@ -973,6 +1072,21 @@ textarea{resize:vertical;min-height:110px}
     m.className='fmsg';m.textContent='Thank you, '+name+'. Connect this form to your inbox to receive it for real.';
     f.reset();
   });
+
+  // 3D jar: GLB ships base64 inside JSON (a servable type), decoded to a blob URL here
+  var mv=document.getElementById('jar3d');
+  if(mv){
+    fetch('assets/rahat-balm-jar.json').then(function(r){
+      if(!r.ok) throw new Error(r.status); return r.json();
+    }).then(function(d){
+      var bin=atob(d.b64),n=bin.length,buf=new Uint8Array(n);
+      for(var i=0;i<n;i++) buf[i]=bin.charCodeAt(i);
+      mv.src=URL.createObjectURL(new Blob([buf],{type:'model/gltf-binary'}));
+    }).catch(function(){
+      // leave the poster illustration in place and drop the drag hint
+      var h=document.querySelector('.jar__hint'); if(h) h.remove();
+    });
+  }
 
   // Subtle reveal tier: 12px offset, 0.03s stagger, from a visible fallback
   var els=[].slice.call(document.querySelectorAll('.rev'));
