@@ -1,3 +1,5 @@
 node_modules/
 .DS_Store
 assets/rahat-balm-jar.json
+__pycache__/
+*.pyc
