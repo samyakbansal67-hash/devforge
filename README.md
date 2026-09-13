@@ -1,6 +1,20 @@
-# Rahat Balm — website
+# Aarogya Vardhan — website
 
-A single-file, dependency-free website for **Rahat Balm** (राहत), a homemade herbal balm.
+A single-file, dependency-free website for **आरोग्य वर्धन / Aarogya Vardhan**, a homemade Ayurvedic
+company, and its product **राहत बाम / Rahat Balm**.
+
+## Brand architecture (do not confuse these)
+
+| | Hindi | English | Role |
+| --- | --- | --- | --- |
+| Company | आरोग्य वर्धन | Aarogya Vardhan | The maker. Owns the logo, the seal, the copyright, the disclaimer. |
+| Product | राहत बाम | Rahat Balm | One product made and sold by Aarogya Vardhan. |
+
+Company tagline: *प्रकृति से प्राप्त, स्वास्थ्य का संवर्धन* · "Homemade Ayurvedic"
+Product tagline: *सर्दी-जुकाम और सिरदर्द में, राहत का एहसास।* · "The Herbal Touch of Comfort"
+
+Never use "Aarogya Vedas", "Raghya Vedas", or any other company name. Never describe Rahat Balm
+as the brand or company — it is a product of Aarogya Vardhan.
 
 - `index.html` — the entire site (HTML + CSS + JS inline). No build step.
 - `assets/` — drop your product photography here.
@@ -15,6 +29,7 @@ complete out of the box. To use real photos, replace each `<svg>` inside these t
 | Location | Selector | Recommended image |
 | --- | --- | --- |
 | Hero | `.jar > svg` | `assets/rahat-hero.png` — jar on a warm surface, 1400×1600, transparent or paper background |
+| Company crest | `<symbol id="crest">` | `assets/aarogya-vardhan-logo.png` — replace the inline `<use href="#crest"/>` with an `<img>` |
 | Showcase | `.show svg` | `assets/rahat-jar.png` — straight-on pack shot, 1200×1600, transparent background |
 
 Replace with:
