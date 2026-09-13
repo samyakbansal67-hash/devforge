@@ -50,3 +50,31 @@ external use, with a disclaimer in the Uses section and in the footer.
 - **Buy buttons** — `#shop` and the CTA point at `#contact`. Point them at your store or payment link.
 - **Contact form** — front-end only; the submit handler validates and shows a message. Connect it
   to your form handler (Formspree, Google Forms, your own endpoint) in the `<script>` at the bottom.
+
+## Installed skills
+
+`.claude/skills/` carries three design skills used to build and audit this site:
+
+| Skill | Source | Used for |
+| --- | --- | --- |
+| `ui-ux-pro-max` | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Searchable style / palette / typography / UX database + pre-delivery checklist |
+| `web-interface-guidelines` | [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) | MUST/SHOULD/NEVER rules for accessibility, touch, forms, motion, performance |
+| `ui-design-workflow` | ui-ux-pro-max-skill `design` skill | Structured design workflow |
+
+Query the database directly:
+
+```bash
+python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<query>" --domain style
+python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<query>" --design-system
+```
+
+Domains: `style`, `color`, `typography`, `ux`, `landing`, `product`, `icons`, `chart`, `gsap`, `stack`.
+
+### Audit results recorded
+
+- Contrast measured in both themes. `--muted` and `--gold` were darkened to `#63675A` and
+  `#7E6110` so all body and label text clears WCAG AA 4.5:1 on both the paper and panel surfaces.
+  `--gold-bright` (`#C9A227`) is decorative only — rules and marks, never text.
+- Verified at 375 / 768 / 1024 / 1440px: no horizontal scroll, no overflowing containers.
+- Tap targets meet the ≥24px baseline and ≥44px on mobile.
+- `color-scheme` declared per theme; `touch-action: manipulation` and tap highlight set.
