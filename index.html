@@ -103,6 +103,12 @@ p{margin:0}
 .crest{flex-shrink:0}
 .crest--lg{width:104px;height:104px}
 
+.logoimg{width:100%;height:100%;object-fit:contain;display:block}
+.imgband{width:100%;border:var(--rule);border-radius:3px;overflow:hidden;background:var(--paper-2)}
+.imgband img{width:100%;height:auto;display:block}
+.co__photo{width:100%;border:var(--rule);border-radius:3px;overflow:hidden;margin-top:28px}
+.co__photo img{width:100%;height:auto;display:block;aspect-ratio:4/3;object-fit:cover}
+
 /* ===== TOP BAR — establishes the company before anything else ===== */
 .topbar{background:var(--ink);color:var(--paper);font-size:12.5px;letter-spacing:.03em}
 .topbar__in{max-width:var(--maxw);margin-inline:auto;padding:9px var(--gutter);
@@ -416,7 +422,7 @@ textarea{resize:vertical;min-height:110px}
 <header class="nav">
   <div class="nav__in">
     <a class="mark" href="#top" aria-label="Aarogya Vardhan, home">
-      <svg class="crest" width="42" height="42" aria-hidden="true"><use href="#crest"/></svg>
+      <span class="crest" style="width:42px;height:42px;display:block"><img class="logoimg" src="assets/aarogya-vardhan-logo.png" alt="" onerror="this.outerHTML='&lt;svg width=42 height=42&gt;&lt;use href=#crest /&gt;&lt;/svg&gt;'"></span>
       <span class="mark__txt">
         <span class="mark__hi">आरोग्य वर्धन</span>
         <span class="mark__en">Aarogya Vardhan</span>
@@ -581,7 +587,7 @@ textarea{resize:vertical;min-height:110px}
 <!-- ===== WHO IS AAROGYA VARDHAN (company — this was missing) ===== -->
 <section class="wrap sec sec--tint" id="company">
   <div class="co rev">
-    <svg class="crest crest--lg" aria-hidden="true"><use href="#crest"/></svg>
+    <span class="crest crest--lg" style="display:block"><img class="logoimg" src="assets/aarogya-vardhan-logo.png" alt="Aarogya Vardhan" onerror="this.outerHTML='&lt;svg class=crest--lg&gt;&lt;use href=#crest /&gt;&lt;/svg&gt;'"></span>
     <div>
       <p class="eyebrow">The company behind the balm</p>
       <h2>आरोग्य वर्धन &mdash; Aarogya Vardhan</h2>
@@ -589,6 +595,7 @@ textarea{resize:vertical;min-height:110px}
         <p><strong>Aarogya Vardhan</strong> is a homemade Ayurvedic house. We have been working in this field for many years, making remedies the way they have always been made here: in small batches, by hand, from botanicals you could name without a glossary.</p>
         <p class="co__pull deva">प्रकृति से प्राप्त, स्वास्थ्य का संवर्धन</p>
         <p>That line sits on our seal, and it is the whole brief: <em>taken from nature, for the strengthening of health.</em> Every product we put our name to has to earn it.</p>
+        <div class="co__photo"><img src="assets/aarogya-vardhan-workshop.jpg" loading="lazy" alt="Herbs being ground in a brass mortar and pestle in the Aarogya Vardhan kitchen" onerror="this.closest('.co__photo').remove()"></div>
         <p><strong>राहत बाम &mdash; Rahat Balm</strong> is one of those products. It carries the Aarogya Vardhan seal, which means it was made in our own kitchen, checked before it was capped, and answered for by the people who made it.</p>
       </div>
     </div>
@@ -668,6 +675,7 @@ textarea{resize:vertical;min-height:110px}
     <h2>Four botanicals doing the heavy lifting.</h2>
     <p class="lede">These are the ingredients Rahat Balm is built around. Ask us for the full list before you buy &mdash; we will send it as it is, not as a marketing sheet.</p>
   </div>
+  <div class="imgband rev" style="margin-bottom:26px"><img src="assets/rahat-ingredients.jpg" loading="lazy" alt="Mint, eucalyptus, menthol crystals and camphor laid out on linen" onerror="this.closest('.imgband').remove()"></div>
   <div class="ing">
     <div class="ing__c rev">
       <svg width="30" height="30" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M14 25V11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M14 17c0-5 3.4-8.6 9-9-.4 5.4-4 8.6-9 9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 20c0-5-3.4-8.6-9-9 .4 5.4 4 8.6 9 9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
@@ -925,7 +933,7 @@ textarea{resize:vertical;min-height:110px}
   <div class="foot__grid">
     <div class="foot__about">
       <a class="mark" href="#top">
-        <svg class="crest" width="46" height="46" aria-hidden="true"><use href="#crest"/></svg>
+        <span class="crest" style="width:46px;height:46px;display:block"><img class="logoimg" src="assets/aarogya-vardhan-logo.png" alt="" onerror="this.outerHTML='&lt;svg width=46 height=46&gt;&lt;use href=#crest /&gt;&lt;/svg&gt;'"></span>
         <span class="mark__txt"><span class="mark__hi">आरोग्य वर्धन</span><span class="mark__en">Aarogya Vardhan</span></span>
       </a>
       <p>A homemade Ayurvedic house, working in this field for many years. Rahat Balm is one of our products.</p>
