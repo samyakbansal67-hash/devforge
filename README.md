@@ -1,26 +1,52 @@
-# DevForge — Developer Tools API
+# Rahat Balm — website
 
-## What it is
-A suite of developer utilities: fake data generator, JSON formatter, UUID generator, password generator, color palette generator, user agent parser, JWT decoder, Base64 encoder/decoder, Cron expression parser, SQL formatter.
+A single-file, dependency-free website for **Rahat Balm** (राहत), a homemade herbal balm.
 
-## Revenue Model
-- **Lifetime deal:** ₹999 (one-time)
-- Landing page with Razorpay payment link
-- Target: 15 sales = ₹14,985
+- `index.html` — the entire site (HTML + CSS + JS inline). No build step.
+- `assets/` — drop your product photography here.
 
-## Tech Stack
-- Node.js + Express (API)
-- HTML/CSS/JS (landing page)
-- Hostinger (deployment)
-- Razorpay (payments — user provides keys)
+Open `index.html` in a browser, or serve it: `npx serve .`
 
-## Pages
-1. Landing page (index.html) — product list, pricing, payment button
-2. API docs page — how to use each tool
-3. Payment success page
+## Swapping the illustration for real photography
 
-## Revenue Tracking
-- Simple counter in backend (or Google Sheets integration)
-- Payment confirmed via Razorpay webhook
+The hero and showcase currently use a hand-built SVG illustration of the jar so the page is
+complete out of the box. To use real photos, replace each `<svg>` inside these two blocks:
 
-## Status: READY TO BUILD
+| Location | Selector | Recommended image |
+| --- | --- | --- |
+| Hero | `.jar > svg` | `assets/rahat-hero.png` — jar on a warm surface, 1400×1600, transparent or paper background |
+| Showcase | `.show svg` | `assets/rahat-jar.png` — straight-on pack shot, 1200×1600, transparent background |
+
+Replace with:
+
+```html
+<img src="assets/rahat-hero.png" alt="Rahat Balm jar with mint and eucalyptus" width="1400" height="1600">
+```
+
+`img { max-width: 100%; display: block }` is already set globally, so it will scale correctly.
+
+## Placeholders to fill before going live
+
+Every unverified item is marked on the page with a dashed gold `Placeholder` pill. Search the
+file for `class="ph"` to find them all:
+
+- Price, jar size, batch size, city/state
+- Full ingredient list and proportions (Ingredients section + FAQ)
+- Age guidance for children
+- Shelf life and storage
+- Ordering, shipping and returns
+- Email, WhatsApp number
+- Real customer testimonials (the three cards in `#reviews`)
+- Privacy / Terms / Shipping legal pages
+
+## Things deliberately not claimed
+
+No medical, curative or guaranteed-outcome claims appear anywhere. No certifications, awards,
+customer counts or ratings are stated. The product is described as a herbal comfort product for
+external use, with a disclaimer in the Uses section and in the footer.
+
+## Wiring up
+
+- **Buy buttons** — `#shop` and the CTA point at `#contact`. Point them at your store or payment link.
+- **Contact form** — front-end only; the submit handler validates and shows a message. Connect it
+  to your form handler (Formspree, Google Forms, your own endpoint) in the `<script>` at the bottom.
